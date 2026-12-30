@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F4EF" />
+  <title>Ваша кофейня — Шаблон карты лояльности</title>
+  <style>
+    :root {
+      --bg: #F7F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFE8;
+      --ink: #1C1917;
+      --ink-hover: #2E2926;
+      --muted: #6D6660;
+      --border: #E5DED4;
+      --accent: #B47B3E;
+      --accent-light: #C79C6E;
+      --accent-dark: #8C6030;
+      --accent-soft: #F6EFE8;
+      --accent-border: #E8D7C5;
+      --accent-ink: #5A3D1F;
+      --ok: #15803D;
+      --ok-dark: #14532D;
+      --ok-bg: #ECFDF5;
+      --ok-border: #BBF7D0;
+      --err: #BE123C;
+      --err-bg: #FFF1F2;
+      --err-border: #FECDD3;
+      --radius: 22px;
+      --shadow-panel: 0 6px 24px rgba(28, 25, 23, 0.045), 0 1px 2px rgba(28, 25, 23, 0.04);
+      --shadow-card: 0 18px 38px rgba(28, 25, 23, 0.2), 0 2px 6px rgba(28, 25, 23, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      min-height: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--ink);
+      color: #F3D9B1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(28, 25, 23, 0.14);
+    }
+
+    .brand-meta {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* View transitions */
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-enter {
+      animation: viewIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .guest-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Surfaces */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .loyalty-card {
+      background: linear-gradient(145deg, #25201D 0%, #342B24 55%, #1A1613 100%);
+      color: #FAF7F2;
+      border-radius: 24px;
+      padding: 22px 20px 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .loyalty-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .loyalty-identity {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-light);
+    }
+
+    .guest-name {
+      margin: 5px 0 3px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .guest-phone {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(250, 247, 242, 0.72);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-dark {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #F6D8AA;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-ink);
+      font-size: 11px;
+      align-self: flex-start;
+      white-space: normal;
+    }
+
+    .pill-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+      font-size: 11px;
+    }
+
+    .pill-neutral {
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    /* Stamps */
+    .stamps {
+      display: grid;
+      grid-template-columns: repeat(var(--stamp-cols, 6), minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stamp {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stamp.filled {
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      border-color: var(--accent-light);
+      color: #1C1917;
+      transform: scale(1.03);
+      box-shadow: 0 3px 10px rgba(28, 25, 23, 0.25);
+    }
+
+    .stamp.ready {
+      background: linear-gradient(135deg, #22C55E, #15803D);
+      border-color: #86EFAC;
+      color: #FFFFFF;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 3px 12px rgba(21, 128, 61, 0.35);
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: rgba(250, 247, 242, 0.85);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Typography */
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .auth-title {
+      margin-top: 12px;
+    }
+
+    .panel-head-title {
+      font-size: 16px;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .subtitle-sm {
+      margin-top: 2px;
+      font-size: 12px;
+    }
+
+    .qr-head-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .qr-head-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mode-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(28, 25, 23, 0.08);
+    }
+
+    .tab-btn:active:not(.active) {
+      color: var(--ink);
+    }
+
+    /* Forms & Inputs (strictly 16px to prevent iOS Safari zoom) */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-between > div {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #57534E;
+    }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: #FCFBF9;
+      color: var(--ink);
+      font-size: 16px;
+      font-family: inherit;
+      line-height: 1.4;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      appearance: none;
+    }
+
+    input::placeholder {
+      color: #A8A29E;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(180, 123, 62, 0.18);
+      background: var(--surface);
+    }
+
+    input:focus-visible {
+      outline: 2px solid transparent;
+    }
+
+    input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: var(--surface-soft);
+    }
+
+    .pin-input {
+      letter-spacing: 0.35em;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .code-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    /* Buttons (all >= 44px touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      line-height: 1.2;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+      min-height: 44px;
+      font-size: 13px;
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-ink);
+      min-height: 44px;
+      font-size: 13px;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: 13px;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+
+    .btn-auto {
+      width: auto;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 8px;
+      margin: -6px -8px;
+      border: none;
+      border-radius: 10px;
+      background: none;
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .link-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .link-btn:active:not(:disabled) {
+      opacity: 0.72;
+    }
+
+    .link-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover:not(:disabled) { background: var(--ink-hover); }
+      .btn-secondary:hover:not(:disabled) { background: var(--surface-soft); }
+      .btn-soft:hover:not(:disabled) { background: var(--accent-border); }
+      .tab-btn:hover:not(.active) { color: var(--ink); }
+      .link-btn:hover:not(:disabled) { text-decoration: underline; }
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-grid-single {
+      grid-template-columns: 1fr;
+    }
+
+    /* QR Box */
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: #FAF8F4;
+      border: 1px solid var(--border);
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      line-height: 0;
+      max-width: 100%;
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
+    }
+
+    .qr-frame svg {
+      display: block;
+      width: 188px;
+      max-width: 100%;
+      height: auto;
+      shape-rendering: crispEdges;
+    }
+
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      width: 100%;
+    }
+
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      user-select: all;
+      overflow-wrap: anywhere;
+    }
+
+    .ttl-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ttl-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .ttl-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.45s linear, background-color 0.2s ease;
+    }
+
+    .ttl-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Alerts & Helpers */
+    .error-text {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--err);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .demo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-soft);
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helper-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 13px;
+      color: #6B4217;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .result-box {
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+
+    .result-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #14532D;
+    }
+
+    .result-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: #881337;
+    }
+
+    .result-title {
+      margin: 0 0 2px;
+      font-weight: 700;
+    }
+
+    .result-desc {
+      margin: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 50;
+      max-width: calc(100vw - 24px);
+      width: 340px;
+      padding: 12px 16px;
+      border-radius: 13px;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(28, 25, 23, 0.22);
+      overflow-wrap: anywhere;
+    }
+
+    .toast-info { background: var(--ink); }
+    .toast-ok { background: var(--ok); }
+    .toast-err { background: var(--err); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 380px) {
+      .panel, .loyalty-card { padding: 18px 16px; }
+      .stamps { gap: 6px; }
+      .btn-grid { grid-template-columns: 1fr; }
+      .qr-frame svg { width: 172px; }
+    }
+
+    @media (max-width: 359px) {
+      body {
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+      }
+      .panel, .loyalty-card { padding: 16px 14px; }
+      .guest-name { font-size: 18px; }
+      .code-value { font-size: 16px; }
+      .qr-frame svg { width: 164px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast toast-info hidden" role="status" aria-live="polite"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+            <line x1="6" y1="1" x2="6" y2="4"/>
+            <line x1="10" y1="1" x2="10" y2="4"/>
+            <line x1="14" y1="1" x2="14" y2="4"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <p id="brand-name" class="brand-title">Ваша кофейня</p>
+          <p id="brand-sub" class="brand-sub">Шаблон карты лояльности</p>
+        </div>
+      </div>
+      <button id="btn-logout" type="button" class="btn btn-secondary btn-sm hidden">Выйти</button>
+    </header>
+
+    <!-- AUTH VIEW -->
+    <main id="view-auth" class="panel view-enter">
+      <div>
+        <span id="promo-badge" class="pill pill-accent">5 + 1 · Каждый 6-й кофе в подарок</span>
+        <h2 class="auth-title">Карта постоянного гостя</h2>
+        <p class="subtitle">Без скачивания приложения. Копите штампы по одноразовому QR-коду.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Выбор роли">
+        <button id="tab-guest" type="button" class="tab-btn active" role="tab" aria-selected="true">Гость</button>
+        <button id="tab-barista" type="button" class="tab-btn" role="tab" aria-selected="false">Бариста</button>
+      </div>
+
+      <!-- Guest Auth Form -->
+      <form id="form-guest" class="form" novalidate>
+        <div class="row-between">
+          <span id="guest-mode-label" class="mode-label">Вход по номеру</span>
+          <button id="btn-toggle-mode" type="button" class="link-btn">Создать карту</button>
+        </div>
+
+        <div id="wrap-name" class="field hidden">
+          <label for="in-name">Имя</label>
+          <input id="in-name" type="text" maxlength="32" autocomplete="name" placeholder="Ваше имя" />
+        </div>
+
+        <div class="field">
+          <label for="in-phone">Номер телефона</label>
+          <input id="in-phone" type="tel" inputmode="tel" maxlength="18" autocomplete="tel" placeholder="+7 (701) 555-01-01" />
+        </div>
+
+        <div class="field">
+          <label for="in-pin">4-значный PIN</label>
+          <input id="in-pin" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" />
+        </div>
+
+        <p id="err-guest" class="error-text hidden" role="alert" aria-live="polite"></p>
+
+        <button id="btn-guest-submit" type="submit" class="btn btn-primary">Открыть карту</button>
+
+        <div id="demo-guest-bar" class="demo-bar">
+          <span id="demo-guest-text">Демо: +7 (701) 555-01-01 · PIN 1234</span>
+          <button id="btn-fill-guest" type="button" class="link-btn">Заполнить</button>
+        </div>
+      </form>
+
+      <!-- Barista Auth Form -->
+      <form id="form-barista" class="form hidden" novalidate>
+        <div class="field">
+          <label for="in-barista-pin">PIN-код бариста</label>
+          <input id="in-barista-pin" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" />
+        </div>
+
+        <p id="err-barista" class="error-text hidden" role="alert" aria-live="polite"></p>
+
+        <button id="btn-barista-submit" type="submit" class="btn btn-primary">Войти в терминал</button>
+
+        <div id="demo-barista-bar" class="demo-bar">
+          <span id="demo-barista-text">Демо PIN бариста: 7777</span>
+          <button id="btn-fill-barista" type="button" class="link-btn">Заполнить</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- GUEST VIEW -->
+    <section id="view-guest" class="guest-stack hidden" aria-label="Карта гостя">
+      <div class="loyalty-card">
+        <div class="loyalty-head">
+          <div class="loyalty-identity">
+            <p id="card-eyebrow" class="eyebrow">Loyalty Card</p>
+            <p id="card-name" class="guest-name">Гость</p>
+            <p id="card-phone" class="guest-phone"></p>
+          </div>
+          <span id="card-badge" class="pill pill-dark">0 / 5</span>
+        </div>
+
+        <div id="stamp-grid" class="stamps" aria-label="Штампы на карте"></div>
+
+        <div class="card-foot">
+          <span id="card-status">Ещё 5 чашек до подарка</span>
+          <span id="card-redeemed">Подарков: 0</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="row-between">
+          <div>
+            <p id="qr-title" class="qr-head-title">Код для бариста</p>
+            <p id="qr-sub" class="qr-head-sub">Одноразовый код · обновляется каждые 60 сек</p>
+          </div>
+          <span id="qr-pill" class="pill pill-neutral">+1 штамп</span>
+        </div>
+
+        <div class="qr-box">
+          <div id="qr-slot" class="qr-frame"></div>
+          <div class="code-row">
+            <code id="qr-code" class="code-value">COF-000000</code>
+            <button id="btn-copy" type="button" class="btn btn-secondary btn-sm">Копировать</button>
+          </div>
+          <div class="ttl-wrap">
+            <div class="ttl-track"><div id="ttl-bar" class="ttl-fill"></div></div>
+            <div class="ttl-meta">
+              <span>Защита от повторного использования</span>
+              <span id="ttl-sec">60 сек</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="guest-actions" class="btn-grid">
+          <button id="btn-refresh" type="button" class="btn btn-secondary">Обновить код</button>
+          <button id="btn-to-barista" type="button" class="btn btn-soft">Проверить как бариста →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARISTA VIEW -->
+    <section id="view-barista" class="panel hidden" aria-label="Терминал бариста">
+      <div class="row-between">
+        <div>
+          <h2 class="panel-head-title">Терминал бариста</h2>
+          <p class="subtitle subtitle-sm">Введите одноразовый код с экрана гостя</p>
+        </div>
+        <span class="pill pill-ok">Активен</span>
+      </div>
+
+      <form id="form-verify" class="form" novalidate>
+        <div class="field">
+          <label for="in-code">Код гостя</label>
+          <input id="in-code" class="code-input" type="text" maxlength="12" placeholder="COF-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </div>
+        <button id="btn-verify-submit" type="submit" class="btn btn-primary">Подтвердить</button>
+      </form>
+
+      <div id="active-helper" class="helper-box hidden">
+        <span>Активный код: <strong id="helper-code"></strong></span>
+        <button id="btn-use-active" type="button" class="btn btn-primary btn-sm btn-auto">Подставить</button>
+      </div>
+
+      <div id="verify-result" class="result-box hidden" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // НАСТРОЙКА ШАБЛОНА (единая точка white-label конфигурации)
+      // ============================================================
+      const CONFIG = {
+        brandName: 'Ваша кофейня',
+        brandSubtitle: 'Шаблон карты лояльности',
+        cardEyebrow: 'Loyalty Card',
+        rewardName: 'кофе',
+        stampsRequired: 5,
+        codePrefix: 'COF',
+        tokenTtlMs: 60000,
+        maxAuthAttempts: 5,
+        lockoutMs: 30000,
+        accentColor: '#B47B3E',
+        demoEnabled: true,
+        demoGuestPhone: '+77015550101',
+        demoGuestPin: '1234',
+        demoBaristaPin: '7777'
+      };
+
+      function resolveHexColor(raw, fallback) {
+        const cleaned = String(raw || '').trim().replace(/^#/, '');
+        if (/^[0-9A-Fa-f]{6}$/.test(cleaned)) {
+          return '#' + cleaned.toUpperCase();
+        }
+        return fallback;
+      }
+
+      function mixHex(hex, targetHex, targetWeight) {
+        const a = parseInt(hex.slice(1), 16);
+        const b = parseInt(targetHex.slice(1), 16);
+        const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+        const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+        const r = Math.round(ar * (1 - targetWeight) + br * targetWeight);
+        const g = Math.round(ag * (1 - targetWeight) + bg * targetWeight);
+        const bl = Math.round(ab * (1 - targetWeight) + bb * targetWeight);
+        return '#' + [r, g, bl].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+
+      function resolveRuntimeConfig(baseCfg, searchStr) {
+        const cfg = Object.assign({}, baseCfg);
+        cfg.accentColor = resolveHexColor(cfg.accentColor, '#B47B3E');
+        const rawSearch = typeof searchStr === 'string'
+          ? searchStr
+          : ((typeof window !== 'undefined' && window.location && typeof window.location.search === 'string')
+            ? window.location.search
+            : '');
+
+        if (rawSearch && typeof URLSearchParams === 'function') {
+          try {
+            const params = new URLSearchParams(rawSearch);
+            const brandRaw = params.get('brand');
+            const subRaw = params.get('sub');
+            const rewardRaw = params.get('reward');
+            const stampsRaw = params.get('stamps');
+            const prefixRaw = params.get('prefix');
+            const accentRaw = params.get('accent');
+            const demoRaw = params.get('demo');
+
+            let hasBrandOverride = false;
+            if (brandRaw != null) {
+              const b = cleanName(brandRaw);
+              if (b.length >= 2) {
+                cfg.brandName = b;
+                hasBrandOverride = true;
+              }
+            }
+            if (subRaw != null) {
+              const s = String(subRaw).trim().replace(/\s+/g, ' ').slice(0, 40);
+              if (s.length >= 2) cfg.brandSubtitle = s;
+            } else if (hasBrandOverride) {
+              cfg.brandSubtitle = 'Электронная карта лояльности';
+            }
+            if (rewardRaw != null) {
+              const rw = cleanName(rewardRaw).slice(0, 20);
+              if (rw.length >= 2) cfg.rewardName = rw;
+            }
+            if (stampsRaw != null && /^\d+$/.test(stampsRaw.trim())) {
+              const n = parseInt(stampsRaw.trim(), 10);
+              cfg.stampsRequired = Math.min(10, Math.max(2, n));
+            }
+            if (prefixRaw != null) {
+              const p = prefixRaw.trim().toUpperCase();
+              if (/^[A-Z0-9]{2,6}$/.test(p)) cfg.codePrefix = p;
+            }
+            if (accentRaw != null) {
+              cfg.accentColor = resolveHexColor(accentRaw, cfg.accentColor);
+            }
+            if (demoRaw === '0') {
+              cfg.demoEnabled = false;
+            }
+          } catch (_) {
+            // Игнорируем некорректную строку запроса
+          }
+        }
+        return cfg;
+      }
+
+      function applyBrandTheme(hex) {
+        if (typeof document === 'undefined' || !document.documentElement || !document.documentElement.style) return;
+        const safe = resolveHexColor(hex, '#B47B3E');
+        const root = document.documentElement.style;
+        root.setProperty('--accent', safe);
+        root.setProperty('--accent-light', mixHex(safe, '#FFFFFF', 0.25));
+        root.setProperty('--accent-dark', mixHex(safe, '#000000', 0.22));
+        root.setProperty('--accent-soft', mixHex(safe, '#FFFFFF', 0.88));
+        root.setProperty('--accent-border', mixHex(safe, '#FFFFFF', 0.70));
+        root.setProperty('--accent-ink', mixHex(safe, '#000000', 0.50));
+      }
+
+      const RUNTIME_CONFIG = resolveRuntimeConfig(CONFIG);
+      const STORAGE_KEY = (RUNTIME_CONFIG.codePrefix === 'COF' && RUNTIME_CONFIG.stampsRequired === 5)
+        ? 'coffee_loyalty_tpl_v1'
+        : `coffee_loyalty_tpl_v1_${RUNTIME_CONFIG.codePrefix.toLowerCase()}_${RUNTIME_CONFIG.stampsRequired}`;
+      // В продакшне ключ подписи и хранилище переносятся на сервер (Supabase / Cloudflare Workers)
+      const SIGNING_KEY = 'coffee-template-hmac-key-v1';
+
+      // ============================================================
+      // КРИПТОГРАФИЯ (PBKDF2-SHA256 100k + HMAC-SHA256 + constant-time)
+      // ============================================================
+      const SHA256_K = new Uint32Array([
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ]);
+
+      const SHA256_INIT = new Uint32Array([
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ]);
+
+      const shaW = new Uint32Array(64);
+
+      function sha256Compress(state, block, offset) {
+        for (let i = 0; i < 16; i++) {
+          const j = offset + i * 4;
+          shaW[i] = ((block[j] << 24) | (block[j + 1] << 16) | (block[j + 2] << 8) | block[j + 3]) >>> 0;
+        }
+        for (let i = 16; i < 64; i++) {
+          const v15 = shaW[i - 15];
+          const v2 = shaW[i - 2];
+          const s0 = (((v15 >>> 7) | (v15 << 25)) ^ ((v15 >>> 18) | (v15 << 14)) ^ (v15 >>> 3)) >>> 0;
+          const s1 = (((v2 >>> 17) | (v2 << 15)) ^ ((v2 >>> 19) | (v2 << 13)) ^ (v2 >>> 10)) >>> 0;
+          shaW[i] = (shaW[i - 16] + s0 + shaW[i - 7] + s1) >>> 0;
+        }
+
+        let a = state[0], b = state[1], c = state[2], d = state[3];
+        let e = state[4], f = state[5], g = state[6], h = state[7];
+
+        for (let i = 0; i < 64; i++) {
+          const S1 = (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) >>> 0;
+          const ch = ((e & f) ^ ((~e) & g)) >>> 0;
+          const t1 = (h + S1 + ch + SHA256_K[i] + shaW[i]) >>> 0;
+          const S0 = (((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) >>> 0;
+          const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+          const t2 = (S0 + maj) >>> 0;
+
+          h = g; g = f; f = e;
+          e = (d + t1) >>> 0;
+          d = c; c = b; b = a;
+          a = (t1 + t2) >>> 0;
+        }
+
+        state[0] = (state[0] + a) >>> 0;
+        state[1] = (state[1] + b) >>> 0;
+        state[2] = (state[2] + c) >>> 0;
+        state[3] = (state[3] + d) >>> 0;
+        state[4] = (state[4] + e) >>> 0;
+        state[5] = (state[5] + f) >>> 0;
+        state[6] = (state[6] + g) >>> 0;
+        state[7] = (state[7] + h) >>> 0;
+      }
+
+      function sha256Finalize(state, msg, baseBytes) {
+        const len = msg.length;
+        const totalBits = (baseBytes + len) * 8;
+        const padLen = ((len + 9 + 63) & ~63);
+        const buf = new Uint8Array(padLen);
+        buf.set(msg);
+        buf[len] = 0x80;
+        const hi = Math.floor(totalBits / 0x100000000);
+        const lo = totalBits >>> 0;
+        buf[padLen - 8] = (hi >>> 24) & 0xff;
+        buf[padLen - 7] = (hi >>> 16) & 0xff;
+        buf[padLen - 6] = (hi >>> 8) & 0xff;
+        buf[padLen - 5] = hi & 0xff;
+        buf[padLen - 4] = (lo >>> 24) & 0xff;
+        buf[padLen - 3] = (lo >>> 16) & 0xff;
+        buf[padLen - 2] = (lo >>> 8) & 0xff;
+        buf[padLen - 1] = lo & 0xff;
+
+        for (let off = 0; off < padLen; off += 64) {
+          sha256Compress(state, buf, off);
+        }
+
+        const out = new Uint8Array(32);
+        for (let i = 0; i < 8; i++) {
+          const v = state[i];
+          out[i * 4] = (v >>> 24) & 0xff;
+          out[i * 4 + 1] = (v >>> 16) & 0xff;
+          out[i * 4 + 2] = (v >>> 8) & 0xff;
+          out[i * 4 + 3] = v & 0xff;
+        }
+        return out;
+      }
+
+      function sha256Bytes(msg) {
+        const state = new Uint32Array(SHA256_INIT);
+        return sha256Finalize(state, msg, 0);
+      }
+
+      function prepareHmacMidstates(keyBytes) {
+        const k = keyBytes.length > 64 ? sha256Bytes(keyBytes) : keyBytes;
+        const ipad = new Uint8Array(64);
+        const opad = new Uint8Array(64);
+        for (let i = 0; i < 64; i++) {
+          const b = i < k.length ? k[i] : 0;
+          ipad[i] = b ^ 0x36;
+          opad[i] = b ^ 0x5c;
+        }
+        const iState = new Uint32Array(SHA256_INIT);
+        const oState = new Uint32Array(SHA256_INIT);
+        sha256Compress(iState, ipad, 0);
+        sha256Compress(oState, opad, 0);
+        return { iState, oState };
+      }
+
+      function hmacSha256Bytes(keyBytes, msgBytes) {
+        const { iState, oState } = prepareHmacMidstates(keyBytes);
+        const inner = sha256Finalize(new Uint32Array(iState), msgBytes, 64);
+        return sha256Finalize(new Uint32Array(oState), inner, 64);
+      }
+
+      function pbkdf2Sha256Bytes(passwordBytes, saltBytes, iterations, keyLen) {
+        const { iState, oState } = prepareHmacMidstates(passwordBytes);
+        const dk = new Uint8Array(keyLen);
+        const blocks = Math.ceil(keyLen / 32);
+        const workState = new Uint32Array(8);
+        const uBlock = new Uint8Array(64);
+        uBlock[32] = 0x80;
+        uBlock[62] = 0x03; // (64 + 32) * 8 = 768 = 0x0300
+        const uBytes = new Uint8Array(32);
+        const tBytes = new Uint8Array(32);
+
+        for (let b = 1; b <= blocks; b++) {
+          const sb = new Uint8Array(saltBytes.length + 4);
+          sb.set(saltBytes);
+          sb[saltBytes.length] = (b >>> 24) & 0xff;
+          sb[saltBytes.length + 1] = (b >>> 16) & 0xff;
+          sb[saltBytes.length + 2] = (b >>> 8) & 0xff;
+          sb[saltBytes.length + 3] = b & 0xff;
+
+          workState.set(iState);
+          const inner0 = sha256Finalize(workState, sb, 64);
+          uBlock.set(inner0, 0);
+          workState.set(oState);
+          sha256Compress(workState, uBlock, 0);
+          for (let j = 0; j < 8; j++) {
+            const v = workState[j];
+            uBytes[j * 4] = (v >>> 24) & 0xff;
+            uBytes[j * 4 + 1] = (v >>> 16) & 0xff;
+            uBytes[j * 4 + 2] = (v >>> 8) & 0xff;
+            uBytes[j * 4 + 3] = v & 0xff;
+          }
+          tBytes.set(uBytes);
+
+          for (let iter = 1; iter < iterations; iter++) {
+            uBlock.set(uBytes, 0);
+            workState.set(iState);
+            sha256Compress(workState, uBlock, 0);
+            for (let j = 0; j < 8; j++) {
+              const v = workState[j];
+              uBlock[j * 4] = (v >>> 24) & 0xff;
+              uBlock[j * 4 + 1] = (v >>> 16) & 0xff;
+              uBlock[j * 4 + 2] = (v >>> 8) & 0xff;
+              uBlock[j * 4 + 3] = v & 0xff;
+            }
+            workState.set(oState);
+            sha256Compress(workState, uBlock, 0);
+            for (let j = 0; j < 8; j++) {
+              const v = workState[j];
+              const idx = j * 4;
+              const b0 = (v >>> 24) & 0xff;
+              const b1 = (v >>> 16) & 0xff;
+              const b2 = (v >>> 8) & 0xff;
+              const b3 = v & 0xff;
+              uBytes[idx] = b0; tBytes[idx] ^= b0;
+              uBytes[idx + 1] = b1; tBytes[idx + 1] ^= b1;
+              uBytes[idx + 2] = b2; tBytes[idx + 2] ^= b2;
+              uBytes[idx + 3] = b3; tBytes[idx + 3] ^= b3;
+            }
+          }
+
+          const dstOff = (b - 1) * 32;
+          const copyLen = Math.min(32, keyLen - dstOff);
+          dk.set(tBytes.subarray(0, copyLen), dstOff);
+        }
+        return dk;
+      }
+
+      const CryptoUtils = {
+        PBKDF2_ITERATIONS: 100000,
+
+        toHex(buf) {
+          const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+          let hex = '';
+          for (let i = 0; i < bytes.length; i++) {
+            hex += bytes[i].toString(16).padStart(2, '0');
+          }
+          return hex;
+        },
+
+        randomHex(byteLength) {
+          const arr = new Uint8Array(byteLength);
+          if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(arr);
+          } else {
+            for (let i = 0; i < byteLength; i++) arr[i] = Math.floor(Math.random() * 256);
+          }
+          return this.toHex(arr);
+        },
+
+        safeEqual(a, b) {
+          if (typeof a !== 'string' || typeof b !== 'string') return false;
+          const maxLen = Math.max(a.length, b.length);
+          let diff = a.length ^ b.length;
+          for (let i = 0; i < maxLen; i++) {
+            diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+          }
+          return diff === 0;
+        },
+
+        sha256Bytes,
+        hmacSha256Bytes,
+        pbkdf2Sha256Bytes,
+
+        async hashPin(pin, salt) {
+          const enc = new TextEncoder();
+          const pinBytes = enc.encode(String(pin));
+          const saltBytes = enc.encode(String(salt));
+          if (window.crypto && window.crypto.subtle) {
+            try {
+              const key = await window.crypto.subtle.importKey(
+                'raw', pinBytes, { name: 'PBKDF2' }, false, ['deriveBits']
+              );
+              const bits = await window.crypto.subtle.deriveBits(
+                { name: 'PBKDF2', salt: saltBytes, iterations: this.PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                key, 256
+              );
+              return 'pbkdf2:' + this.toHex(bits);
+            } catch (_) {
+              // Fallback to spec-identical pure-JS PBKDF2-SHA256
+            }
+          }
+          return 'pbkdf2:' + this.toHex(pbkdf2Sha256Bytes(pinBytes, saltBytes, this.PBKDF2_ITERATIONS, 32));
+        },
+
+        async signHmac(payload) {
+          const enc = new TextEncoder();
+          const keyBytes = enc.encode(SIGNING_KEY);
+          const msgBytes = enc.encode(String(payload));
+          if (window.crypto && window.crypto.subtle) {
+            try {
+              const key = await window.crypto.subtle.importKey(
+                'raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+              );
+              const sig = await window.crypto.subtle.sign('HMAC', key, msgBytes);
+              return this.toHex(sig);
+            } catch (_) {
+              // Fallback to spec-identical pure-JS HMAC-SHA256
+            }
+          }
+          return this.toHex(hmacSha256Bytes(keyBytes, msgBytes));
+        }
+      };
+
+      // ============================================================
+      // ГЕНЕРАТОР QR-КОДА (ISO/IEC 18004, Byte Mode, EC Level M, V1-V3)
+      // ============================================================
+      const QrCode = (function () {
+        const VERSIONS = [
+          { ver: 1, size: 21, dataCw: 16, ecCw: 10, maxBytes: 14, align: [] },
+          { ver: 2, size: 25, dataCw: 28, ecCw: 16, maxBytes: 26, align: [18] },
+          { ver: 3, size: 29, dataCw: 44, ecCw: 26, maxBytes: 42, align: [22] }
+        ];
+
+        const GF_EXP = new Uint8Array(512);
+        const GF_LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          GF_EXP[i] = x;
+          GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) {
+          GF_EXP[i] = GF_EXP[i - 255];
+        }
+
+        function gfMul(a, b) {
+          return a === 0 || b === 0 ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+        }
+
+        function rsGenerator(degree) {
+          let poly = [1];
+          for (let i = 0; i < degree; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            const root = GF_EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], root);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsComputeRemainder(data, ecLen) {
+          const gen = rsGenerator(ecLen);
+          const rem = new Uint8Array(ecLen);
+          for (let i = 0; i < data.length; i++) {
+            const factor = data[i] ^ rem[0];
+            rem.copyWithin(0, 1);
+            rem[ecLen - 1] = 0;
+            if (factor !== 0) {
+              for (let j = 0; j < ecLen; j++) {
+                rem[j] ^= gfMul(gen[j + 1], factor);
+              }
+            }
+          }
+          return rem;
+        }
+
+        function formatBits(maskId) {
+          const data = maskId; // EC Level M = 00 -> (0 << 3) | maskId
+          let rem = data << 10;
+          for (let i = 4; i >= 0; i--) {
+            if (rem & (1 << (i + 10))) {
+              rem ^= 0x537 << i;
+            }
+          }
+          return ((data << 10) | rem) ^ 0x5412;
+        }
+
+        function maskPredicate(maskId, r, c) {
+          switch (maskId) {
+            case 0: return ((r + c) & 1) === 0;
+            case 1: return (r & 1) === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return ((Math.floor(r / 2) + Math.floor(c / 3)) & 1) === 0;
+            case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+            case 6: return ((((r * c) % 2) + ((r * c) % 3)) & 1) === 0;
+            default: return ((((r + c) % 2) + ((r * c) % 3)) & 1) === 0;
+          }
+        }
+
+        function penaltyScore(grid, size) {
+          let score = 0;
+          let dark = 0;
+
+          // Rule 1 on rows and cols
+          for (let dir = 0; dir < 2; dir++) {
+            for (let i = 0; i < size; i++) {
+              let runColor = -1;
+              let runLen = 0;
+              for (let j = 0; j < size; j++) {
+                const bit = dir === 0 ? grid[i][j] : grid[j][i];
+                if (dir === 0 && bit) dark++;
+                if (bit === runColor) {
+                  runLen++;
+                  if (runLen === 5) score += 3;
+                  else if (runLen > 5) score += 1;
+                } else {
+                  runColor = bit;
+                  runLen = 1;
+                }
+              }
+            }
+          }
+
+          // Exact Rule 3 (1:1:3:1:1 ratio with 4 light modules on either side)
+          function checkFinderRun(line) {
+            const p1 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+            const p2 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+            for (let s = 0; s <= size - 11; s++) {
+              let m1 = true, m2 = true;
+              for (let k = 0; k < 11; k++) {
+                if (line[s + k] !== p1[k]) m1 = false;
+                if (line[s + k] !== p2[k]) m2 = false;
+                if (!m1 && !m2) break;
+              }
+              if (m1) score += 40;
+              if (m2) score += 40;
+            }
+          }
+
+          const colLine = new Uint8Array(size);
+          for (let r = 0; r < size; r++) {
+            checkFinderRun(grid[r]);
+            for (let c = 0; c < size; c++) colLine[c] = grid[c][r];
+            checkFinderRun(colLine);
+          }
+
+          // Rule 2: 2x2 blocks
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = grid[r][c];
+              if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) {
+                score += 3;
+              }
+            }
+          }
+
+          // Rule 4: dark module ratio
+          const total = size * size;
+          const pct = (dark * 100) / total;
+          const prev5 = Math.floor(pct / 5) * 5;
+          const next5 = Math.ceil(pct / 5) * 5;
+          score += Math.min(Math.abs(prev5 - 50), Math.abs(next5 - 50)) * 2;
+          return score;
+        }
+
+        function encode(text) {
+          const bytes = new TextEncoder().encode(String(text));
+          const spec = VERSIONS.find(v => bytes.length <= v.maxBytes);
+          if (!spec) {
+            throw new Error('QR payload exceeds supported length');
+          }
+
+          // Build Byte-mode bit stream
+          const bits = [];
+          function pushBits(val, len) {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+          }
+
+          pushBits(0b0100, 4);        // Byte mode indicator
+          pushBits(bytes.length, 8);  // Character count (V1-V9)
+          for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+
+          const maxBits = spec.dataCw * 8;
+          const termLen = Math.min(4, maxBits - bits.length);
+          for (let i = 0; i < termLen; i++) bits.push(0);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataCw = new Uint8Array(spec.dataCw);
+          for (let i = 0; i < bits.length / 8; i++) {
+            let byte = 0;
+            for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i * 8 + b];
+            dataCw[i] = byte;
+          }
+          let padToggle = 0;
+          for (let i = bits.length / 8; i < spec.dataCw; i++) {
+            dataCw[i] = padToggle === 0 ? 0xec : 0x11;
+            padToggle ^= 1;
+          }
+
+          const ecCw = rsComputeRemainder(dataCw, spec.ecCw);
+          const allCw = new Uint8Array(spec.dataCw + spec.ecCw);
+          allCw.set(dataCw, 0);
+          allCw.set(ecCw, spec.dataCw);
+
+          const size = spec.size;
+          const base = Array.from({ length: size }, () => new Uint8Array(size));
+          const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+          function setFunc(r, c, dark) {
+            if (r < 0 || r >= size || c < 0 || c >= size) return;
+            base[r][c] = dark ? 1 : 0;
+            isFunc[r][c] = 1;
+          }
+
+          function drawFinder(or, oc) {
+            for (let dr = -1; dr <= 7; dr++) {
+              for (let dc = -1; dc <= 7; dc++) {
+                const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                const dark = inOuter && (
+                  dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                  (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+                );
+                setFunc(or + dr, oc + dc, dark);
+              }
+            }
+          }
+
+          drawFinder(0, 0);
+          drawFinder(0, size - 7);
+          drawFinder(size - 7, 0);
+
+          for (const pos of spec.align) {
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dist = Math.max(Math.abs(dr), Math.abs(dc));
+                setFunc(pos + dr, pos + dc, dist === 2 || dist === 0);
+              }
+            }
+          }
+
+          for (let i = 8; i < size - 8; i++) {
+            setFunc(6, i, (i & 1) === 0);
+            setFunc(i, 6, (i & 1) === 0);
+          }
+
+          // Reserve format info modules
+          for (let i = 0; i <= 8; i++) {
+            if (i !== 6) {
+              setFunc(8, i, false);
+              setFunc(i, 8, false);
+            }
+          }
+          for (let i = 0; i < 8; i++) {
+            setFunc(8, size - 1 - i, false);
+          }
+          for (let i = 0; i < 7; i++) {
+            setFunc(size - 1 - i, 8, false);
+          }
+          // Dark module
+          setFunc(size - 8, 8, true);
+
+          // Place data + EC bits in standard 2-column zigzag
+          let bitIdx = 0;
+          const totalDataBits = allCw.length * 8;
+          for (let right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            const upward = ((right + 1) & 2) === 0;
+            for (let step = 0; step < size; step++) {
+              const r = upward ? (size - 1 - step) : step;
+              for (let j = 0; j < 2; j++) {
+                const c = right - j;
+                if (!isFunc[r][c]) {
+                  let bit = 0;
+                  if (bitIdx < totalDataBits) {
+                    bit = (allCw[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                    bitIdx++;
+                  }
+                  base[r][c] = bit;
+                }
+              }
+            }
+          }
+
+          function drawFormat(grid, maskId) {
+            const bits15 = formatBits(maskId);
+            const g = (i) => (bits15 >>> i) & 1;
+            // Copy 1 (top-left)
+            for (let i = 0; i <= 5; i++) grid[i][8] = g(i);
+            grid[7][8] = g(6);
+            grid[8][8] = g(7);
+            grid[8][7] = g(8);
+            for (let i = 9; i < 15; i++) grid[8][14 - i] = g(i);
+            // Copy 2 (top-right & bottom-left)
+            for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = g(i);
+            for (let i = 8; i < 15; i++) grid[size - 15 + i][8] = g(i);
+            grid[size - 8][8] = 1;
+          }
+
+          let bestMask = 0;
+          let bestScore = Infinity;
+          let bestGrid = null;
+
+          for (let m = 0; m < 8; m++) {
+            const trial = base.map((row, r) => {
+              const out = new Uint8Array(row);
+              for (let c = 0; c < size; c++) {
+                if (!isFunc[r][c] && maskPredicate(m, r, c)) out[c] ^= 1;
+              }
+              return out;
+            });
+            drawFormat(trial, m);
+            const sc = penaltyScore(trial, size);
+            if (sc < bestScore) {
+              bestScore = sc;
+              bestMask = m;
+              bestGrid = trial;
+            }
+          }
+
+          return { version: spec.ver, size, mask: bestMask, modules: bestGrid };
+        }
+
+        function toSvgElement(text, isGift) {
+          const qr = encode(text);
+          const quiet = 4;
+          const dim = qr.size + quiet * 2;
+          const ns = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(ns, 'svg');
+          svg.setAttribute('viewBox', `0 0 ${dim} ${dim}`);
+          svg.setAttribute('width', String(dim * 6));
+          svg.setAttribute('height', String(dim * 6));
+          svg.setAttribute('shape-rendering', 'crispEdges');
+          svg.setAttribute('role', 'img');
+          svg.setAttribute('aria-label', `QR-код ${text}`);
+
+          const bg = document.createElementNS(ns, 'rect');
+          bg.setAttribute('width', String(dim));
+          bg.setAttribute('height', String(dim));
+          bg.setAttribute('fill', '#FFFFFF');
+          svg.appendChild(bg);
+
+          const parts = [];
+          for (let r = 0; r < qr.size; r++) {
+            const row = qr.modules[r];
+            for (let c = 0; c < qr.size; c++) {
+              if (row[c]) {
+                parts.push(`M${c + quiet} ${r + quiet}h1v1h-1z`);
+              }
+            }
+          }
+
+          const path = document.createElementNS(ns, 'path');
+          path.setAttribute('d', parts.join(''));
+          path.setAttribute('fill', isGift ? '#14532D' : '#1C1917');
+          svg.appendChild(path);
+          return svg;
+        }
+
+        return { encode, toSvgElement };
+      })();
+
+      // ============================================================
+      // ВАЛИДАЦИЯ И ФОРМАТИРОВАНИЕ
+      // ============================================================
+      function normalizePhone(raw) {
+        const d = String(raw || '').replace(/\D/g, '');
+        if (d.length === 11 && (d.startsWith('7') || d.startsWith('8'))) return '+7' + d.slice(1);
+        if (d.length === 10 && d.startsWith('7')) return '+7' + d;
+        return null;
+      }
+
+      function formatPhoneDisplay(e164) {
+        const d = String(e164 || '').replace(/\D/g, '');
+        if (d.length !== 11) return String(e164 || '');
+        return `+7 (${d.slice(1, 4)}) ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9, 11)}`;
+      }
+
+      function formatPhoneMask(raw) {
+        const str = String(raw || '');
+        const hasPlus = str.trimStart().startsWith('+');
+        let d = str.replace(/\D/g, '');
+        if (!d) return '';
+        if (d[0] === '8') d = '7' + d.slice(1);
+        else if (!hasPlus && d.length === 10 && d[0] === '7') d = '7' + d;
+        else if (d[0] !== '7') d = '7' + d;
+        d = d.slice(0, 11);
+
+        const rest = d.slice(1);
+        if (rest.length === 0) return '+7';
+        if (rest.length <= 3) return `+7 (${rest}`;
+        if (rest.length <= 6) return `+7 (${rest.slice(0, 3)}) ${rest.slice(3)}`;
+        if (rest.length <= 8) return `+7 (${rest.slice(0, 3)}) ${rest.slice(3, 6)}-${rest.slice(6)}`;
+        return `+7 (${rest.slice(0, 3)}) ${rest.slice(3, 6)}-${rest.slice(6, 8)}-${rest.slice(8, 10)}`;
+      }
+
+      function validPin(pin) {
+        return /^\d{4}$/.test(String(pin || ''));
+      }
+
+      function cleanName(raw) {
+        return String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+      }
+
+      function escapeRegex(str) {
+        return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function pluralCups(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return 'чашка';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'чашки';
+        return 'чашек';
+      }
+
+      // ============================================================
+      // ИЗОЛИРОВАННЫЙ АДАПТЕР ХРАНИЛИЩА (для замены на бэкенд)
+      // ============================================================
+      const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+      function isPlainObject(v) {
+        return v !== null && typeof v === 'object' && !Array.isArray(v);
+      }
+
+      function safeOwnKeys(obj) {
+        if (!isPlainObject(obj)) return [];
+        return Object.keys(obj).filter(k => !FORBIDDEN_KEYS.has(k));
+      }
+
+      function createLocalStorageAdapter(cfg, storageKey) {
+        const codePattern = new RegExp(`^${escapeRegex(cfg.codePrefix)}-[A-F0-9]{6}$`);
+        const nonceRetentionMs = Math.max(cfg.tokenTtlMs * 10, 3600000);
+
+        let lockChain = Promise.resolve();
+        let db = createEmptyDb();
+
+        function createEmptyDb() {
+          return {
+            users: Object.create(null),
+            barista: null,
+            tokens: Object.create(null),
+            usedNonces: Object.create(null),
+            guard: {
+              guest: { fails: 0, lockedUntil: 0 },
+              barista: { fails: 0, lockedUntil: 0 }
+            }
+          };
+        }
+
+        function runLocked(fn) {
+          const next = lockChain.then(fn, fn);
+          lockChain = next.then(() => undefined, () => undefined);
+          return next;
+        }
+
+        function toUserDto(user) {
+          return {
+            phone: user.phone,
+            name: user.name,
+            stamps: user.stamps,
+            redeemed: user.redeemed
+          };
+        }
+
+        function toTokenDto(token) {
+          return {
+            code: token.code,
+            uid: token.uid,
+            type: token.type,
+            exp: token.exp
+          };
+        }
+
+        function prune(now) {
+          for (const k of Object.keys(db.tokens)) {
+            if (!db.tokens[k] || db.tokens[k].exp <= now) delete db.tokens[k];
+          }
+          for (const k of Object.keys(db.usedNonces)) {
+            if (now - db.usedNonces[k] > nonceRetentionMs) delete db.usedNonces[k];
+          }
+        }
+
+        function save() {
+          try {
+            const plainUsers = {};
+            for (const k of Object.keys(db.users)) plainUsers[k] = db.users[k];
+            const plainTokens = {};
+            for (const k of Object.keys(db.tokens)) plainTokens[k] = db.tokens[k];
+            const plainNonces = {};
+            for (const k of Object.keys(db.usedNonces)) plainNonces[k] = db.usedNonces[k];
+
+            window.localStorage.setItem(storageKey, JSON.stringify({
+              users: plainUsers,
+              barista: db.barista,
+              tokens: plainTokens,
+              usedNonces: plainNonces,
+              guard: db.guard
+            }));
+          } catch (_) {
+            // Хранилище может быть недоступно в приватном режиме
+          }
+        }
+
+        function clampInt(val, min, max, fallback) {
+          const n = Number(val);
+          if (!Number.isFinite(n)) return fallback;
+          return Math.min(max, Math.max(min, Math.trunc(n)));
+        }
+
+        function validateGuardBucket(raw, now) {
+          if (!isPlainObject(raw)) return { fails: 0, lockedUntil: 0 };
+          return {
+            fails: clampInt(raw.fails, 0, cfg.maxAuthAttempts, 0),
+            lockedUntil: clampInt(raw.lockedUntil, 0, now + cfg.lockoutMs, 0)
+          };
+        }
+
+        function loadAndValidate() {
+          try {
+            const raw = window.localStorage.getItem(storageKey);
+            if (!raw) return false;
+            const parsed = JSON.parse(raw);
+            if (!isPlainObject(parsed)) return false;
+            if (!isPlainObject(parsed.users) || !isPlainObject(parsed.barista)) return false;
+            if (typeof parsed.barista.salt !== 'string' || !parsed.barista.salt) return false;
+            if (typeof parsed.barista.pinHash !== 'string' || !parsed.barista.pinHash) return false;
+
+            const now = Date.now();
+            const cleanDb = createEmptyDb();
+            cleanDb.barista = {
+              salt: parsed.barista.salt,
+              pinHash: parsed.barista.pinHash
+            };
+
+            let userCount = 0;
+            for (const key of safeOwnKeys(parsed.users)) {
+              const u = parsed.users[key];
+              if (!isPlainObject(u)) continue;
+              const phone = normalizePhone(u.phone);
+              if (!phone || phone !== key) continue;
+              if (typeof u.salt !== 'string' || !u.salt) continue;
+              if (typeof u.pinHash !== 'string' || !u.pinHash) continue;
+              const name = cleanName(u.name) || 'Гость';
+              cleanDb.users[phone] = {
+                phone,
+                name,
+                salt: u.salt,
+                pinHash: u.pinHash,
+                stamps: clampInt(u.stamps, 0, cfg.stampsRequired, 0),
+                redeemed: clampInt(u.redeemed, 0, 1000000, 0)
+              };
+              userCount++;
+            }
+            if (userCount === 0) return false;
+
+            if (isPlainObject(parsed.tokens)) {
+              for (const key of safeOwnKeys(parsed.tokens)) {
+                const t = parsed.tokens[key];
+                if (!isPlainObject(t)) continue;
+                if (!codePattern.test(key) || t.code !== key) continue;
+                if (typeof t.uid !== 'string' || !cleanDb.users[t.uid]) continue;
+                if (t.type !== 'STAMP' && t.type !== 'REDEEM') continue;
+                if (typeof t.nonce !== 'string' || !t.nonce) continue;
+                if (typeof t.sig !== 'string' || !t.sig) continue;
+                const exp = Number(t.exp);
+                if (!Number.isFinite(exp) || exp <= now) continue;
+                cleanDb.tokens[key] = {
+                  code: key,
+                  uid: t.uid,
+                  type: t.type,
+                  exp,
+                  nonce: t.nonce,
+                  sig: t.sig
+                };
+              }
+            }
+
+            if (isPlainObject(parsed.usedNonces)) {
+              for (const key of safeOwnKeys(parsed.usedNonces)) {
+                const ts = Number(parsed.usedNonces[key]);
+                if (Number.isFinite(ts) && ts > 0 && now - ts <= nonceRetentionMs) {
+                  cleanDb.usedNonces[key] = ts;
+                }
+              }
+            }
+
+            if (isPlainObject(parsed.guard)) {
+              cleanDb.guard.guest = validateGuardBucket(parsed.guard.guest, now);
+              cleanDb.guard.barista = validateGuardBucket(parsed.guard.barista, now);
+            }
+
+            db = cleanDb;
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        async function seedDefaults() {
+          const cleanDb = createEmptyDb();
+          const bSalt = CryptoUtils.randomHex(16);
+          const demoBaristaPin = validPin(cfg.demoBaristaPin) ? cfg.demoBaristaPin : '7777';
+          cleanDb.barista = {
+            salt: bSalt,
+            pinHash: await CryptoUtils.hashPin(demoBaristaPin, bSalt)
+          };
+
+          const demoPhone = normalizePhone(cfg.demoGuestPhone) || '+77015550101';
+          const demoGuestPin = validPin(cfg.demoGuestPin) ? cfg.demoGuestPin : '1234';
+          const uSalt = CryptoUtils.randomHex(16);
+          cleanDb.users[demoPhone] = {
+            phone: demoPhone,
+            name: 'Гость',
+            salt: uSalt,
+            pinHash: await CryptoUtils.hashPin(demoGuestPin, uSalt),
+            stamps: Math.max(0, cfg.stampsRequired - 1),
+            redeemed: 0
+          };
+          db = cleanDb;
+          save();
+        }
+
+        function getLockoutSeconds(bucket) {
+          const g = db.guard[bucket];
+          if (!g) return 0;
+          const rem = g.lockedUntil - Date.now();
+          if (rem <= 0) {
+            if (g.lockedUntil !== 0) {
+              g.lockedUntil = 0;
+              save();
+            }
+            return 0;
+          }
+          return Math.ceil(rem / 1000);
+        }
+
+        function registerFail(bucket) {
+          const g = db.guard[bucket];
+          g.fails = (g.fails || 0) + 1;
+          if (g.fails >= cfg.maxAuthAttempts) {
+            g.lockedUntil = Date.now() + cfg.lockoutMs;
+            g.fails = 0;
+          }
+          save();
+        }
+
+        function clearFail(bucket) {
+          db.guard[bucket].fails = 0;
+          db.guard[bucket].lockedUntil = 0;
+          save();
+        }
+
+        return {
+          init() {
+            return runLocked(async () => {
+              if (!loadAndValidate()) {
+                await seedDefaults();
+              } else {
+                prune(Date.now());
+                save();
+              }
+            });
+          },
+
+          getLockoutSeconds(bucket) {
+            return getLockoutSeconds(bucket);
+          },
+
+          getGuest(uid) {
+            const u = db.users[uid];
+            return u ? toUserDto(u) : null;
+          },
+
+          getLatestActiveToken() {
+            const now = Date.now();
+            prune(now);
+            let latest = null;
+            for (const k of Object.keys(db.tokens)) {
+              const t = db.tokens[k];
+              if (t && t.exp > now && !db.usedNonces[t.nonce]) {
+                if (!latest || t.exp > latest.exp) latest = t;
+              }
+            }
+            return latest ? toTokenDto(latest) : null;
+          },
+
+          registerGuest(rawName, rawPhone, rawPin) {
+            return runLocked(async () => {
+              const locked = getLockoutSeconds('guest');
+              if (locked > 0) {
+                return { ok: false, lockedSeconds: locked, error: `Слишком много попыток. Повторите через ${locked} сек.` };
+              }
+              const phone = normalizePhone(rawPhone);
+              if (!phone) {
+                return { ok: false, error: 'Введите корректный номер (+7 7XX XXX-XX-XX).' };
+              }
+              const pin = String(rawPin || '').trim();
+              if (!validPin(pin)) {
+                return { ok: false, error: 'PIN должен состоять из 4 цифр.' };
+              }
+              const name = cleanName(rawName);
+              if (name.length < 2) {
+                return { ok: false, error: 'Введите имя (от 2 символов).' };
+              }
+              if (db.users[phone]) {
+                return { ok: false, error: 'Карта на этот номер уже создана. Нажмите «Уже есть карта».' };
+              }
+
+              const salt = CryptoUtils.randomHex(16);
+              const pinHash = await CryptoUtils.hashPin(pin, salt);
+              const user = {
+                phone,
+                name,
+                salt,
+                pinHash,
+                stamps: 0,
+                redeemed: 0
+              };
+              db.users[phone] = user;
+              clearFail('guest');
+              return { ok: true, user: toUserDto(user) };
+            });
+          },
+
+          loginGuest(rawPhone, rawPin) {
+            return runLocked(async () => {
+              const locked = getLockoutSeconds('guest');
+              if (locked > 0) {
+                return { ok: false, lockedSeconds: locked, error: `Слишком много попыток. Повторите через ${locked} сек.` };
+              }
+              const phone = normalizePhone(rawPhone);
+              if (!phone) {
+                return { ok: false, error: 'Введите корректный номер (+7 7XX XXX-XX-XX).' };
+              }
+              const pin = String(rawPin || '').trim();
+              if (!validPin(pin)) {
+                return { ok: false, error: 'PIN должен состоять из 4 цифр.' };
+              }
+
+              const user = db.users[phone];
+              const targetSalt = user ? user.salt : 'dummy-salt-timing-pad-v1';
+              const computed = await CryptoUtils.hashPin(pin, targetSalt);
+              const valid = Boolean(user && CryptoUtils.safeEqual(computed, user.pinHash));
+
+              if (!valid) {
+                registerFail('guest');
+                const sec = getLockoutSeconds('guest');
+                return {
+                  ok: false,
+                  lockedSeconds: sec,
+                  error: sec > 0 ? `Вход заблокирован на ${sec} сек.` : 'Неверный номер или PIN.'
+                };
+              }
+
+              clearFail('guest');
+              return { ok: true, user: toUserDto(user) };
+            });
+          },
+
+          loginBarista(rawPin) {
+            return runLocked(async () => {
+              const locked = getLockoutSeconds('barista');
+              if (locked > 0) {
+                return { ok: false, lockedSeconds: locked, error: `Вход заблокирован. Повторите через ${locked} сек.` };
+              }
+              const pin = String(rawPin || '').trim();
+              if (!validPin(pin)) {
+                return { ok: false, error: 'Введите 4-значный PIN.' };
+              }
+
+              const computed = await CryptoUtils.hashPin(pin, db.barista.salt);
+              if (!CryptoUtils.safeEqual(computed, db.barista.pinHash)) {
+                registerFail('barista');
+                const sec = getLockoutSeconds('barista');
+                return {
+                  ok: false,
+                  lockedSeconds: sec,
+                  error: sec > 0
+                    ? `${cfg.maxAuthAttempts} ошибок подряд. Блокировка на ${sec} сек.`
+                    : 'Неверный PIN бариста.'
+                };
+              }
+
+              clearFail('barista');
+              return { ok: true };
+            });
+          },
+
+          issueToken(uid, requestedType, forceNew) {
+            return runLocked(async () => {
+              const user = db.users[uid];
+              if (!user) return { ok: false, error: 'Профиль гостя не найден.' };
+
+              const type = requestedType === 'REDEEM' ? 'REDEEM' : 'STAMP';
+              if (type === 'REDEEM' && user.stamps < cfg.stampsRequired) {
+                return { ok: false, error: `Недостаточно штампов (${user.stamps}/${cfg.stampsRequired}).` };
+              }
+              if (type === 'STAMP' && user.stamps >= cfg.stampsRequired) {
+                return { ok: false, error: 'Собраны все штампы — доступен код на подарок.' };
+              }
+
+              const now = Date.now();
+              prune(now);
+
+              if (!forceNew) {
+                for (const k of Object.keys(db.tokens)) {
+                  const t = db.tokens[k];
+                  if (t && t.uid === uid && t.type === type && t.exp > now && !db.usedNonces[t.nonce]) {
+                    return { ok: true, token: toTokenDto(t) };
+                  }
+                }
+              }
+
+              // Удаляем предыдущие неиспользованные коды этого гостя
+              for (const k of Object.keys(db.tokens)) {
+                if (db.tokens[k] && db.tokens[k].uid === uid) {
+                  delete db.tokens[k];
+                }
+              }
+
+              let code = '';
+              for (let i = 0; i < 8; i++) {
+                const candidate = `${cfg.codePrefix}-${CryptoUtils.randomHex(3).toUpperCase()}`;
+                if (!db.tokens[candidate]) {
+                  code = candidate;
+                  break;
+                }
+              }
+              if (!code) return { ok: false, error: 'Не удалось создать уникальный код.' };
+
+              const nonce = CryptoUtils.randomHex(8);
+              const exp = now + cfg.tokenTtlMs;
+              const payload = `${code}|${uid}|${type}|${exp}|${nonce}`;
+              const sig = await CryptoUtils.signHmac(payload);
+              const token = { code, uid, type, exp, nonce, sig };
+              db.tokens[code] = token;
+              save();
+              return { ok: true, token: toTokenDto(token) };
+            });
+          },
+
+          verifyToken(rawCode) {
+            return runLocked(async () => {
+              const code = String(rawCode || '').trim().toUpperCase();
+              if (!codePattern.test(code)) {
+                return { ok: false, msg: `Неверный формат кода. Пример: ${cfg.codePrefix}-A1B2C3.` };
+              }
+
+              const token = db.tokens[code];
+              if (!token) {
+                return { ok: false, msg: 'Код не найден, истёк или уже был использован.' };
+              }
+
+              if (db.usedNonces[token.nonce]) {
+                delete db.tokens[code];
+                save();
+                return { ok: false, msg: 'Повторное использование запрещено: код уже списан.' };
+              }
+
+              if (Date.now() > token.exp) {
+                delete db.tokens[code];
+                save();
+                return { ok: false, msg: `Срок действия кода (${Math.round(cfg.tokenTtlMs / 1000)} сек) истёк. Обновите экран гостя.` };
+              }
+
+              const payload = `${token.code}|${token.uid}|${token.type}|${token.exp}|${token.nonce}`;
+              const expected = await CryptoUtils.signHmac(payload);
+              if (!CryptoUtils.safeEqual(token.sig, expected)) {
+                return { ok: false, msg: 'Подпись кода недействительна.' };
+              }
+
+              const user = db.users[token.uid];
+              if (!user) {
+                return { ok: false, msg: 'Профиль гостя не найден.' };
+              }
+
+              if (token.type === 'REDEEM') {
+                if (user.stamps < cfg.stampsRequired) {
+                  return { ok: false, msg: `Недостаточно штампов (${user.stamps}/${cfg.stampsRequired}).` };
+                }
+                db.usedNonces[token.nonce] = Date.now();
+                delete db.tokens[code];
+                user.stamps -= cfg.stampsRequired;
+                user.redeemed += 1;
+                save();
+                return {
+                  ok: true,
+                  msg: `${user.name}: бесплатный ${cfg.rewardName} подтверждён! Остаток: ${user.stamps}/${cfg.stampsRequired}.`
+                };
+              }
+
+              if (user.stamps >= cfg.stampsRequired) {
+                return {
+                  ok: false,
+                  msg: `Собрано ${cfg.stampsRequired}/${cfg.stampsRequired} штампов — сначала выдайте бесплатный ${cfg.rewardName}.`
+                };
+              }
+
+              db.usedNonces[token.nonce] = Date.now();
+              delete db.tokens[code];
+              user.stamps += 1;
+              save();
+              const ready = user.stamps === cfg.stampsRequired ? ' (готов подарок!)' : '';
+              return {
+                ok: true,
+                msg: `${user.name}: +1 штамп засчитан (${user.stamps}/${cfg.stampsRequired})${ready}.`
+              };
+            });
+          }
+        };
+      }
+
+      function createLoyaltyStore(adapter) {
+        return {
+          init: () => adapter.init(),
+          getLockoutSeconds: (bucket) => adapter.getLockoutSeconds(bucket),
+          getGuest: (uid) => adapter.getGuest(uid),
+          getLatestActiveToken: () => adapter.getLatestActiveToken(),
+          registerGuest: (name, phone, pin) => adapter.registerGuest(name, phone, pin),
+          loginGuest: (phone, pin) => adapter.loginGuest(phone, pin),
+          loginBarista: (pin) => adapter.loginBarista(pin),
+          issueToken: (uid, type, forceNew = false) => adapter.issueToken(uid, type, forceNew),
+          verifyToken: (code) => adapter.verifyToken(code)
+        };
+      }
+
+      // ============================================================
+      // UI-КОНТРОЛЛЕР (строго безопасный DOM: createElement / textContent)
+      // ============================================================
+      const store = createLoyaltyStore(createLocalStorageAdapter(RUNTIME_CONFIG, STORAGE_KEY));
+
+      const ui = {
+        role: 'guest',
+        mode: 'login',
+        session: null,
+        activeToken: null,
+        viewEpoch: 0,
+        ttlTimer: null,
+        lockoutTimer: null,
+        toastTimer: null,
+        isRefreshingToken: false
+      };
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function toast(msg, kind) {
+        const box = byId('toast');
+        box.textContent = msg;
+        box.className = 'toast ' + (kind === 'ok' ? 'toast-ok' : kind === 'err' ? 'toast-err' : 'toast-info');
+        if (ui.toastTimer) clearTimeout(ui.toastTimer);
+        ui.toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+      }
+
+      async function withBusy(btn, fn) {
+        if (!btn || btn.disabled) return;
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        try {
+          return await fn();
+        } finally {
+          btn.removeAttribute('aria-busy');
+          if (btn.dataset.lockDisabled !== '1') {
+            btn.disabled = false;
+          }
+        }
+      }
+
+      function computeStampColumns(totalSlots) {
+        if (totalSlots <= 6) return totalSlots;
+        if (totalSlots <= 8) return 4;
+        if (totalSlots <= 10) return 5;
+        return 6;
+      }
+
+      function stopTimers() {
+        if (ui.ttlTimer) {
+          clearInterval(ui.ttlTimer);
+          ui.ttlTimer = null;
+        }
+        if (ui.lockoutTimer) {
+          clearInterval(ui.lockoutTimer);
+          ui.lockoutTimer = null;
+        }
+      }
+
+      function showView(view) {
+        ui.viewEpoch += 1;
+        stopTimers();
+
+        const views = {
+          auth: byId('view-auth'),
+          guest: byId('view-guest'),
+          barista: byId('view-barista')
+        };
+
+        Object.keys(views).forEach(name => {
+          const el = views[name];
+          const active = name === view;
+          el.classList.toggle('hidden', !active);
+          if (active) {
+            el.classList.remove('view-enter');
+            void el.offsetWidth;
+            el.classList.add('view-enter');
+          }
+        });
+
+        byId('btn-logout').classList.toggle('hidden', view === 'auth');
+      }
+
+      function syncLockoutBanner(bucket) {
+        const isGuest = bucket === 'guest';
+        const errEl = byId(isGuest ? 'err-guest' : 'err-barista');
+        const submitBtn = byId(isGuest ? 'btn-guest-submit' : 'btn-barista-submit');
+        const defaultLabel = isGuest
+          ? (ui.mode === 'register' ? 'Создать карту' : 'Открыть карту')
+          : 'Войти в терминал';
+
+        const sec = store.getLockoutSeconds(bucket);
+        if (sec > 0) {
+          errEl.textContent = `Вход заблокирован. Повторите через ${sec} сек.`;
+          errEl.classList.remove('hidden');
+          submitBtn.dataset.lockDisabled = '1';
+          submitBtn.disabled = true;
+          submitBtn.textContent = `Подождите ${sec} сек`;
+          return true;
+        }
+
+        if (submitBtn.dataset.lockDisabled === '1') {
+          delete submitBtn.dataset.lockDisabled;
+          submitBtn.disabled = false;
+          submitBtn.textContent = defaultLabel;
+          errEl.classList.add('hidden');
+        }
+        return false;
+      }
+
+      function ensureLockoutTicker() {
+        if (ui.lockoutTimer) {
+          clearInterval(ui.lockoutTimer);
+          ui.lockoutTimer = null;
+        }
+        const gLocked = syncLockoutBanner('guest');
+        const bLocked = syncLockoutBanner('barista');
+        if (gLocked || bLocked) {
+          ui.lockoutTimer = setInterval(() => {
+            const gl = syncLockoutBanner('guest');
+            const bl = syncLockoutBanner('barista');
+            if (!gl && !bl && ui.lockoutTimer) {
+              clearInterval(ui.lockoutTimer);
+              ui.lockoutTimer = null;
+            }
+          }, 1000);
+        }
+      }
+
+      function renderAuth() {
+        const isGuest = ui.role === 'guest';
+        const tGuest = byId('tab-guest');
+        const tBarista = byId('tab-barista');
+        tGuest.classList.toggle('active', isGuest);
+        tBarista.classList.toggle('active', !isGuest);
+        tGuest.setAttribute('aria-selected', String(isGuest));
+        tBarista.setAttribute('aria-selected', String(!isGuest));
+
+        byId('form-guest').classList.toggle('hidden', !isGuest);
+        byId('form-barista').classList.toggle('hidden', isGuest);
+
+        const isReg = ui.mode === 'register';
+        byId('wrap-name').classList.toggle('hidden', !isReg);
+        byId('guest-mode-label').textContent = isReg ? 'Регистрация карты' : 'Вход по номеру';
+        byId('btn-toggle-mode').textContent = isReg ? 'Уже есть карта' : 'Создать карту';
+
+        const guestBtn = byId('btn-guest-submit');
+        if (guestBtn.dataset.lockDisabled !== '1') {
+          guestBtn.textContent = isReg ? 'Создать карту' : 'Открыть карту';
+        }
+        ensureLockoutTicker();
+      }
+
+      function updateTtl(token) {
+        const rem = Math.max(0, token.exp - Date.now());
+        const pct = Math.max(0, Math.min(100, (rem / RUNTIME_CONFIG.tokenTtlMs) * 100));
+        const bar = byId('ttl-bar');
+        bar.style.width = pct.toFixed(1) + '%';
+        bar.style.backgroundColor = rem < 15000 ? '#BE123C' : (token.type === 'REDEEM' ? '#15803D' : RUNTIME_CONFIG.accentColor);
+        byId('ttl-sec').textContent = `${Math.ceil(rem / 1000)} сек`;
+      }
+
+      function renderTokenBox(token) {
+        ui.activeToken = token;
+        const isGift = token.type === 'REDEEM';
+        byId('qr-title').textContent = isGift ? `Код на бесплатный ${RUNTIME_CONFIG.rewardName}` : 'Код для бариста';
+        const pill = byId('qr-pill');
+        pill.textContent = isGift ? 'Подарок' : '+1 штамп';
+        pill.className = 'pill ' + (isGift ? 'pill-ok' : 'pill-neutral');
+        byId('qr-code').textContent = token.code;
+
+        const slot = byId('qr-slot');
+        clearNode(slot);
+        slot.appendChild(QrCode.toSvgElement(token.code, isGift));
+        updateTtl(token);
+      }
+
+      async function renderGuest() {
+        if (!ui.session || ui.session.role !== 'guest') return;
+        const user = store.getGuest(ui.session.uid);
+        if (!user) {
+          ui.session = null;
+          showView('auth');
+          renderAuth();
+          return;
+        }
+
+        showView('guest');
+        const epoch = ui.viewEpoch;
+
+        byId('card-name').textContent = user.name;
+        byId('card-phone').textContent = formatPhoneDisplay(user.phone);
+        byId('card-badge').textContent = `${user.stamps} / ${RUNTIME_CONFIG.stampsRequired}`;
+        byId('card-redeemed').textContent = `Подарков: ${user.redeemed}`;
+
+        const left = Math.max(0, RUNTIME_CONFIG.stampsRequired - user.stamps);
+        byId('card-status').textContent = left === 0
+          ? `Бесплатный ${RUNTIME_CONFIG.rewardName} готов!`
+          : `Ещё ${left} ${pluralCups(left)} до подарка`;
+
+        const grid = byId('stamp-grid');
+        clearNode(grid);
+        const totalSlots = RUNTIME_CONFIG.stampsRequired + 1;
+        grid.style.setProperty('--stamp-cols', String(computeStampColumns(totalSlots)));
+        for (let i = 1; i <= totalSlots; i++) {
+          const isGift = i === totalSlots;
+          const cell = document.createElement('div');
+          cell.className = 'stamp';
+          if (isGift && user.stamps >= RUNTIME_CONFIG.stampsRequired) {
+            cell.classList.add('ready');
+            cell.textContent = 'FREE';
+          } else if (!isGift && i <= user.stamps) {
+            cell.classList.add('filled');
+            cell.textContent = '✓';
+          } else {
+            cell.textContent = isGift ? `${totalSlots}-й` : String(i);
+          }
+          grid.appendChild(cell);
+        }
+
+        const desiredType = user.stamps >= RUNTIME_CONFIG.stampsRequired ? 'REDEEM' : 'STAMP';
+        const res = await store.issueToken(user.phone, desiredType, false);
+        if (epoch !== ui.viewEpoch) return;
+        if (!res.ok) {
+          toast(res.error || 'Не удалось создать код', 'err');
+          return;
+        }
+        renderTokenBox(res.token);
+
+        ui.ttlTimer = setInterval(async () => {
+          if (epoch !== ui.viewEpoch || !ui.session || ui.session.role !== 'guest') return;
+          if (!ui.activeToken || Date.now() >= ui.activeToken.exp) {
+            if (ui.isRefreshingToken) return;
+            ui.isRefreshingToken = true;
+            try {
+              const latestUser = store.getGuest(ui.session.uid);
+              if (!latestUser) return;
+              const nextType = latestUser.stamps >= RUNTIME_CONFIG.stampsRequired ? 'REDEEM' : 'STAMP';
+              const fresh = await store.issueToken(latestUser.phone, nextType, true);
+              if (epoch === ui.viewEpoch && fresh.ok) {
+                renderTokenBox(fresh.token);
+              }
+            } finally {
+              ui.isRefreshingToken = false;
+            }
+          } else {
+            updateTtl(ui.activeToken);
+          }
+        }, 500);
+      }
+
+      function renderBarista(preserveResult) {
+        if (!ui.session || ui.session.role !== 'barista') return;
+        showView('barista');
+        if (!preserveResult) {
+          byId('verify-result').classList.add('hidden');
+        }
+        updateBaristaHelper();
+      }
+
+      function updateBaristaHelper() {
+        const helper = byId('active-helper');
+        if (!RUNTIME_CONFIG.demoEnabled) {
+          delete helper.dataset.code;
+          helper.classList.add('hidden');
+          return;
+        }
+        const latest = store.getLatestActiveToken();
+        if (latest) {
+          byId('helper-code').textContent = latest.code;
+          helper.dataset.code = latest.code;
+          helper.classList.remove('hidden');
+        } else {
+          delete helper.dataset.code;
+          helper.classList.add('hidden');
+        }
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => toast(`Код ${text} скопирован`, 'ok'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(`Код ${text} скопирован`, 'ok');
+        } catch (_) {
+          toast('Не удалось скопировать', 'err');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function attachPhoneMask(input) {
+        input.addEventListener('input', () => {
+          const raw = input.value;
+          const caret = input.selectionStart == null ? raw.length : input.selectionStart;
+          const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length;
+          const rawDigits = raw.replace(/\D/g, '');
+
+          if (!rawDigits) {
+            input.value = '';
+            return;
+          }
+
+          const hasPlus = raw.trimStart().startsWith('+');
+          const addedCountry = !hasPlus && rawDigits.length === 10 && rawDigits[0] === '7';
+          const formatted = formatPhoneMask(raw);
+          input.value = formatted;
+
+          if (digitsBeforeCaret === 0) {
+            input.setSelectionRange(0, 0);
+            return;
+          }
+
+          const targetDigits = digitsBeforeCaret + (addedCountry ? 1 : 0);
+          let seen = 0;
+          let nextPos = formatted.length;
+          for (let i = 0; i < formatted.length; i++) {
+            if (/\d/.test(formatted[i])) {
+              seen++;
+              if (seen >= targetDigits) {
+                nextPos = i + 1;
+                break;
+              }
+            }
+          }
+          input.setSelectionRange(nextPos, nextPos);
+        });
+      }
+
+      function attachPinMask(input) {
+        input.addEventListener('input', () => {
+          const clean = input.value.replace(/\D/g, '').slice(0, 4);
+          if (input.value !== clean) input.value = clean;
+        });
+      }
+
+      function bindEvents() {
+        applyBrandTheme(RUNTIME_CONFIG.accentColor);
+        document.title = `${RUNTIME_CONFIG.brandName} — ${RUNTIME_CONFIG.brandSubtitle}`;
+        byId('brand-name').textContent = RUNTIME_CONFIG.brandName;
+        byId('brand-sub').textContent = RUNTIME_CONFIG.brandSubtitle;
+        byId('card-eyebrow').textContent = RUNTIME_CONFIG.cardEyebrow;
+        byId('promo-badge').textContent =
+          `${RUNTIME_CONFIG.stampsRequired} + 1 · Каждый ${RUNTIME_CONFIG.stampsRequired + 1}-й ${RUNTIME_CONFIG.rewardName} в подарок`;
+        byId('qr-sub').textContent =
+          `Одноразовый код · обновляется каждые ${Math.round(RUNTIME_CONFIG.tokenTtlMs / 1000)} сек`;
+
+        const demoPhoneDisplay = formatPhoneDisplay(normalizePhone(RUNTIME_CONFIG.demoGuestPhone) || '+77015550101');
+        byId('demo-guest-text').textContent = `Демо: ${demoPhoneDisplay} · PIN ${RUNTIME_CONFIG.demoGuestPin}`;
+        byId('demo-barista-text').textContent = `Демо PIN бариста: ${RUNTIME_CONFIG.demoBaristaPin}`;
+        byId('demo-guest-bar').classList.toggle('hidden', !RUNTIME_CONFIG.demoEnabled);
+        byId('demo-barista-bar').classList.toggle('hidden', !RUNTIME_CONFIG.demoEnabled);
+        byId('btn-to-barista').classList.toggle('hidden', !RUNTIME_CONFIG.demoEnabled);
+        byId('guest-actions').classList.toggle('btn-grid-single', !RUNTIME_CONFIG.demoEnabled);
+
+        const codeInput = byId('in-code');
+        codeInput.placeholder = `${RUNTIME_CONFIG.codePrefix}-XXXXXX`;
+        codeInput.maxLength = RUNTIME_CONFIG.codePrefix.length + 7;
+
+        const phoneInput = byId('in-phone');
+        attachPhoneMask(phoneInput);
+        attachPinMask(byId('in-pin'));
+        attachPinMask(byId('in-barista-pin'));
+
+        codeInput.addEventListener('input', () => {
+          const upper = codeInput.value.toUpperCase();
+          if (codeInput.value !== upper) {
+            const pos = codeInput.selectionStart;
+            codeInput.value = upper;
+            if (pos != null) codeInput.setSelectionRange(pos, pos);
+          }
+        });
+
+        byId('tab-guest').addEventListener('click', () => {
+          ui.role = 'guest';
+          renderAuth();
+        });
+
+        byId('tab-barista').addEventListener('click', () => {
+          ui.role = 'barista';
+          renderAuth();
+        });
+
+        byId('btn-toggle-mode').addEventListener('click', () => {
+          ui.mode = ui.mode === 'login' ? 'register' : 'login';
+          if (store.getLockoutSeconds('guest') === 0) {
+            byId('err-guest').classList.add('hidden');
+          }
+          renderAuth();
+        });
+
+        byId('btn-fill-guest').addEventListener('click', () => {
+          ui.mode = 'login';
+          renderAuth();
+          phoneInput.value = demoPhoneDisplay;
+          byId('in-pin').value = RUNTIME_CONFIG.demoGuestPin;
+          if (store.getLockoutSeconds('guest') === 0) {
+            byId('err-guest').classList.add('hidden');
+          }
+        });
+
+        byId('btn-fill-barista').addEventListener('click', () => {
+          byId('in-barista-pin').value = RUNTIME_CONFIG.demoBaristaPin;
+          if (store.getLockoutSeconds('barista') === 0) {
+            byId('err-barista').classList.add('hidden');
+          }
+        });
+
+        byId('form-guest').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const btn = byId('btn-guest-submit');
+          withBusy(btn, async () => {
+            const err = byId('err-guest');
+            err.classList.add('hidden');
+
+            const phoneRaw = phoneInput.value;
+            const pinRaw = byId('in-pin').value;
+
+            const res = ui.mode === 'register'
+              ? await store.registerGuest(byId('in-name').value, phoneRaw, pinRaw)
+              : await store.loginGuest(phoneRaw, pinRaw);
+
+            if (!res.ok) {
+              err.textContent = res.error;
+              err.classList.remove('hidden');
+              if (res.lockedSeconds > 0) ensureLockoutTicker();
+              return;
+            }
+
+            byId('in-pin').value = '';
+            ui.session = { role: 'guest', uid: res.user.phone };
+            if (ui.mode === 'register') {
+              byId('in-name').value = '';
+              toast('Карта создана', 'ok');
+            }
+            await renderGuest();
+          });
+        });
+
+        byId('form-barista').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const btn = byId('btn-barista-submit');
+          withBusy(btn, async () => {
+            const err = byId('err-barista');
+            err.classList.add('hidden');
+
+            const res = await store.loginBarista(byId('in-barista-pin').value);
+            if (!res.ok) {
+              err.textContent = res.error;
+              err.classList.remove('hidden');
+              if (res.lockedSeconds > 0) ensureLockoutTicker();
+              return;
+            }
+
+            byId('in-barista-pin').value = '';
+            ui.session = { role: 'barista' };
+            renderBarista(false);
+          });
+        });
+
+        byId('btn-logout').addEventListener('click', () => {
+          ui.session = null;
+          ui.activeToken = null;
+          showView('auth');
+          renderAuth();
+        });
+
+        byId('btn-copy').addEventListener('click', () => {
+          const code = ui.activeToken ? ui.activeToken.code : byId('qr-code').textContent;
+          copyText(code);
+        });
+
+        byId('btn-refresh').addEventListener('click', () => {
+          const btn = byId('btn-refresh');
+          withBusy(btn, async () => {
+            if (!ui.session || ui.session.role !== 'guest') return;
+            const user = store.getGuest(ui.session.uid);
+            if (!user) return;
+            const epoch = ui.viewEpoch;
+            const desiredType = user.stamps >= RUNTIME_CONFIG.stampsRequired ? 'REDEEM' : 'STAMP';
+            const res = await store.issueToken(user.phone, desiredType, true);
+            if (epoch !== ui.viewEpoch) return;
+            if (!res.ok) {
+              toast(res.error || 'Не удалось обновить код', 'err');
+              return;
+            }
+            renderTokenBox(res.token);
+            toast('Код обновлён', 'info');
+          });
+        });
+
+        byId('btn-to-barista').addEventListener('click', () => {
+          ui.session = null;
+          ui.activeToken = null;
+          ui.role = 'barista';
+          showView('auth');
+          renderAuth();
+          byId('in-barista-pin').value = RUNTIME_CONFIG.demoBaristaPin;
+        });
+
+        byId('btn-use-active').addEventListener('click', () => {
+          const code = byId('active-helper').dataset.code;
+          if (code) codeInput.value = code;
+        });
+
+        byId('form-verify').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const btn = byId('btn-verify-submit');
+          withBusy(btn, async () => {
+            const box = byId('verify-result');
+            const res = await store.verifyToken(codeInput.value);
+
+            clearNode(box);
+            box.className = 'result-box ' + (res.ok ? 'result-ok' : 'result-err');
+
+            const title = document.createElement('p');
+            title.className = 'result-title';
+            title.textContent = res.ok ? 'Подтверждено' : 'Отклонено';
+
+            const desc = document.createElement('p');
+            desc.className = 'result-desc';
+            desc.textContent = res.msg;
+
+            box.appendChild(title);
+            box.appendChild(desc);
+
+            if (res.ok) {
+              codeInput.value = '';
+              toast('Операция выполнена', 'ok');
+              updateBaristaHelper();
+            } else {
+              toast('Код отклонён', 'err');
+            }
+          });
+        });
+      }
+
+      async function init() {
+        await store.init();
+        bindEvents();
+        showView('auth');
+        renderAuth();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
